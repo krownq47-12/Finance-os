@@ -3026,7 +3026,7 @@ details.more summary::-webkit-details-marker { display: none; }
       '<div class="btns" style="margin-top:12px">' + act('sync', icon('refresh') + 'Sincronizar', '') + act('sync-full', 'Resincronizar todo', '') + act('export-json', icon('download') + 'Respaldo JSON', '') + act('export-csv', icon('download') + 'CSV', '') + '</div>' +
       '<div style="display:grid;gap:10px;margin-top:14px"><label class="switch"><input type="checkbox" id="sw-tests" data-switch="showTests"' + (st.showTests ? ' checked' : '') + '>Mostrar movimientos de prueba</label>' +
       '<label class="switch"><input type="checkbox" id="sw-demo" data-switch="demo"' + (st.mode === 'demo' ? ' checked' : '') + '>Modo demostración (datos de ejemplo, no toca tu cuenta)</label></div>' +
-      '<p class="note">Tus datos viven en tu cuenta y solo tú puedes verlos. Esta app no pide contraseñas bancarias; guarda en este teléfono una copia para abrir más rápido.</p><div class="btns" style="margin-top:12px">' + act('importar', 'Importar respaldo JSON', '') + act('salir', 'Cerrar sesión', '') + '</div><p class="note">Sesión: ' + esc(FOS.cloud.email()) + '. Importar reemplaza los registros que ya existan con los del archivo.</p></section>');
+      '<p class="note">Tus datos viven en tu cuenta y solo tú puedes verlos. Esta app no pide contraseñas bancarias; guarda en este teléfono una copia para abrir más rápido.</p><div class="btns" style="margin-top:12px">' + act('importar', 'Importar respaldo JSON', '') + act('salir', 'Cerrar sesión', '') + '</div><p class="note">Sesión: ' + esc(FOS.cloud.email()) + '. Versión ' + FOS.cloud.version + '. Importar reemplaza los registros que ya existan con los del archivo.</p></section>');
 
     // Cómo funciona
     out.push('<section class="card section" id="sec-reglas"><div class="card-head"><h2 class="h2">Cómo calcula FINANCE OS</h2></div>' +
@@ -4288,8 +4288,8 @@ details.more summary::-webkit-details-marker { display: none; }
   FOS.boot = boot;
 })(window);
 </script>
-<script src="supabase.js"></script>
-<script src="cloud.js"></script>
+<script src="supabase.js?v=1eb4afd65c"></script>
+<script src="cloud.js?v=1eb4afd65c"></script>
 <script>FOS.boot();</script>
 </body>
 </html>

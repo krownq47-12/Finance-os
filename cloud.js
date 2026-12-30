@@ -297,6 +297,19 @@
     var a = doc.createElement('a'); a.href = URL.createObjectURL(file); a.download = o.filename; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     return Promise.resolve();
   }
-  FOS.cloud = { estado: estado, porSubir: porSubir, begin: begin, pick: pick, logout: logout, showLogin: function () { if (!user) { view = 'login'; draw(); } else { hide(); start_(); } }, backupRows: backupRows, email: function () { return user ? user.email : ''; } };
-  if ('serviceWorker' in root.navigator && root.isSecureContext) root.navigator.serviceWorker.register('sw.js').catch(function () { /* sin modo sin conexión */ });
+  FOS.cloud = { version: '1.2', estado: estado, porSubir: porSubir, begin: begin, pick: pick, logout: logout, showLogin: function () { if (!user) { view = 'login'; draw(); } else { hide(); start_(); } }, backupRows: backupRows, email: function () { return user ? user.email : ''; } };
+  // Actualización automática: busca versión nueva al abrir o volver a la app y recarga cuando no estorba.
+  if ('serviceWorker' in root.navigator && root.isSecureContext) {
+    var sw = root.navigator.serviceWorker, tenia = !!sw.controller, reg = null, nueva = false;
+    var libre = function () {
+      if (!nueva || subiendo || FOS.app.S.sheet || !el.hidden) return;
+      if (doc.activeElement && /INPUT|TEXTAREA|SELECT/.test(doc.activeElement.tagName)) return;
+      nueva = false; root.location.reload();
+    };
+    sw.addEventListener('controllerchange', function () { if (tenia) { nueva = true; libre(); } tenia = true; });
+    sw.register('sw.js', { updateViaCache: 'none' }).then(function (r) { reg = r; }).catch(function () { /* sin modo sin conexión */ });
+    var buscar = function () { if (reg && root.navigator.onLine) reg.update().catch(function () { /* luego */ }); };
+    doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible') { buscar(); libre(); } });
+    setInterval(buscar, 600000); setInterval(libre, 3000);
+  }
 })(window);
