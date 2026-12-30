@@ -3451,15 +3451,16 @@ details.more summary::-webkit-details-marker { display: none; }
     if (S.mode === 'demo') { cls = 'demo'; txt = 'Demostración'; short = 'Demo'; }
     else if (s.estado === 'busy') { cls = 'busy'; txt = s.n ? 'Sincronizando · ' + s.n : 'Sincronizando…'; short = 'Sincronizando'; }
     else if (s.estado === 'err') { cls = 'err'; txt = 'Sin actualizar'; short = 'Sin actualizar'; }
-    else if (S.mode === 'offline' || S.mode === 'cache-offline') { cls = 'err'; txt = 'Sin conexión a Notion'; short = 'Sin conexión'; }
-    else if (s.at) { txt = 'Notion · ' + U.relTime(s.at); short = 'Al día'; }
+    else if (FOS.cloud.estado()) { var est = FOS.cloud.estado(); cls = est.cls; txt = est.txt; short = est.short; }
+    else if (S.mode === 'offline' || S.mode === 'cache-offline') { cls = 'err'; txt = 'Sin conexión'; short = 'Sin conexión'; }
+    else if (s.at) { txt = 'Al día · ' + U.relTime(s.at); short = 'Al día'; }
     else { cls = 'busy'; txt = 'Conectando…'; short = 'Conectando'; }
     return '<button class="sync-pill ' + cls + '" data-act="sync" title="' + esc(txt) + ' · toca para sincronizar" aria-label="' + esc(txt) + '. Sincronizar"><span class="dot"></span><span class="lg">' + esc(txt) + '</span><span class="sm">' + esc(short) + '</span></button>';
   }
   function connLabel() {
-    if (S.mode === 'demo') return 'Demostración (sin Notion)';
-    if (S.mode === 'offline' || S.mode === 'cache-offline') return 'Sin conexión a Notion';
-    if (S.sync.estado === 'err') return 'Notion · error al actualizar';
+    if (S.mode === 'demo') return 'Demostración';
+    if (S.mode === 'offline' || S.mode === 'cache-offline') return 'Sin conexión';
+    if (S.sync.estado === 'err') return 'Error al actualizar';
     return N.hasClient() ? 'Conectado' : 'Conectando…';
   }
   function renderShell() {
@@ -3493,7 +3494,9 @@ details.more summary::-webkit-details-marker { display: none; }
   function renderBanner() {
     var el = doc.getElementById('banner'); if (!el) return;
     var h = '';
-    if (S.mode === 'demo') h = '<div class="callout warn" style="margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Modo demostración:</b> datos de ejemplo. Nada de lo que hagas aquí se guarda.</span><button class="btn sm" data-act="demo-off">Salir de la demostración</button></div>';
+    var esp = S.mode === 'live' && FOS.cloud.estado();
+    if (esp) h = '<div class="callout" role="status" style="margin-top:12px">' + (FOS.cloud.porSubir() ? '<b>Guardado en tu teléfono.</b> ' + FOS.cloud.porSubir() + ' cambio(s) se subirán solos cuando haya internet.' : '<b>Sin internet.</b> Puedes registrar normal; se sube solo después.') + '</div>';
+    else if (S.mode === 'demo') h = '<div class="callout warn" style="margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Modo demostración:</b> datos de ejemplo. Nada de lo que hagas aquí se guarda.</span><button class="btn sm" data-act="demo-off">Salir de la demostración</button></div>';
     else if (S.mode === 'offline') h = '';
     else if (S.mode === 'cache-offline') h = '<div class="callout warn" style="margin-top:12px">Sin conexión: estás viendo tu última copia (' + esc(U.relTime(S.sync.at)) + '). No podrás registrar movimientos hasta reconectar.</div>';
     else if (S.sync.estado === 'err' && S.sync.error) h = '<div class="callout bad" style="margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>' + esc(N.errorCopy(S.sync.error)) + '</span><button class="btn sm" data-act="sync">' + icon('refresh') + 'Reintentar</button></div>';

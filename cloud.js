@@ -3,39 +3,138 @@
   'use strict';
   var doc = root.document, N = root.FOSNotion, FOS = root.FOS, U = FOS.ui, esc = U.esc;
   var URL_ = 'https://nnmzlcmjuqwyuxvqtxxs.supabase.co', KEY = 'sb_publishable_r2GH2wdYbXTR62N123eAEw_Ji_4fCuw';
-  var sb = root.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  function limitedFetch(u, o) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 9000);
+    return root.fetch(u, Object.assign({}, o, { signal: c.signal })).finally(function () { clearTimeout(t); });
+  }
+  var sb = root.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: limitedFetch } });
+  var SKEY = 'sb-nnmzlcmjuqwyuxvqtxxs-auth-token';
   var user = null, view = 'login', aviso = '', recuperando = false, started = false;
 
   // ---------- cliente con la misma forma que espera la app
   function uuid(id) { id = String(id).replace(/-/g, ''); return [id.slice(0, 8), id.slice(8, 12), id.slice(12, 16), id.slice(16, 20), id.slice(20)].join('-'); }
   function hex(id) { return String(id).replace(/-/g, ''); }
   function fail(e) {
-    var st = e && (e.status || +e.code), msg = (e && e.message) || '';
-    var net = !root.navigator.onLine || /fetch|network|load failed/i.test(msg);
-    throw { code: net ? 'server_unavailable' : (st === 401 || /jwt/i.test(msg)) ? 'needs_reauth' : st === 429 ? 'rate_limited' : 'tool_error', message: msg, retryable: net };
+    var st = e && +(e.status || 0), msg = (e && e.message) || '';
+    var net = !root.navigator.onLine || st >= 500 || /fetch|network|load failed|abort|timeout|conexi/i.test(msg);
+    throw { code: net ? 'server_unavailable' : (st === 401 || st === 403 || /jwt|row-level|permission denied/i.test(msg)) ? 'needs_reauth' : st === 429 ? 'rate_limited' : 'tool_error', message: msg, retryable: false };
   }
+  function check(r) { if (r.error) fail({ status: r.status, message: r.error.message }); return r.data; }
   function row(r) {
     return Object.assign({ 'userDefined:ID': r.num }, r.props, { url: N.urlOf(hex(r.id)), createdTime: r.creado, Creado: r.creado, Editado: r.editado });
+  }
+
+  // ---------- modo sin internet: copia local + cola de cambios por subir (IndexedDB)
+  var idb = null, copia = {}, cola = [], sinRed = false, subiendo = null, copiaT = null;
+  function db() {
+    if (!idb) idb = new Promise(function (ok, no) {
+      var q = root.indexedDB.open('finance-os', 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore('kv'); };
+      q.onsuccess = function () { ok(q.result); }; q.onerror = function () { idb = null; no(q.error); };
+    });
+    return idb;
+  }
+  function kv(mode, fn) {
+    return db().then(function (d) { return new Promise(function (ok, no) {
+      var t = d.transaction('kv', mode), q = fn(t.objectStore('kv'));
+      t.oncomplete = function () { ok(q && q.result); }; t.onerror = t.onabort = function () { no(t.error); };
+    }); });
+  }
+  function put(k, v) { return kv('readwrite', function (o) { return o.put(v, k); }); }
+  function get(k) { return kv('readonly', function (o) { return o.get(k); }); }
+  function saveCola() { return put('cola:' + user.id, cola); }
+  function saveCopia() { clearTimeout(copiaT); var id = user.id, c = copia; copiaT = setTimeout(function () { put('copia:' + id, c).catch(function () { /* se reintenta en la siguiente lectura */ }); }, 200); }
+  function loadLocal(u) {
+    return Promise.all([get('copia:' + u.id), get('cola:' + u.id)]).then(function (x) { copia = x[0] || {}; cola = x[1] || []; }, function () { copia = {}; cola = []; });
+  }
+  function now() { return new Date().toISOString(); }
+  function aplicar(op) { // refleja un cambio en la copia local
+    if (op.op === 'ins') op.rows.forEach(function (r) { copia[r.id] = Object.assign({ num: null }, r); });
+    else if (copia[op.id]) copia[op.id] = Object.assign({}, copia[op.id], { props: Object.assign({}, copia[op.id].props, op.props), editado: op.t });
+  }
+  function enviar(op) {
+    if (op.op === 'ins') return sb.from('registros').upsert(op.rows.map(function (r) { return { user_id: user.id, id: r.id, tipo: r.tipo, props: r.props, creado: r.creado }; }), { onConflict: 'user_id,id', ignoreDuplicates: true }).then(check, fail);
+    return sb.rpc('actualizar_registro', { p_id: op.id, p_props: op.props }).then(check, fail).then(function (id) { if (!id) throw { code: 'tool_error', message: 'Ese registro ya no existe.' }; });
+  }
+  /** No espera a la red si no hay, ni más de 10 s si está muy lenta. */
+  function conRed(fn) {
+    var sin = { code: 'server_unavailable', message: 'Sin internet', retryable: false };
+    if (!root.navigator.onLine) return Promise.reject(sin);
+    return new Promise(function (ok, no) { var t = setTimeout(function () { no(sin); }, 10000); fn().then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); });
+  }
+  function reintentable(e) { return e && (e.code === 'server_unavailable' || e.code === 'needs_reauth' || e.code === 'rate_limited'); }
+  /** Sube la cola en orden. Los identificadores se crean en el teléfono: reintentar nunca duplica. */
+  function subir() {
+    if (subiendo) return subiendo;
+    if (!cola.length || !user) return Promise.resolve(true);
+    var dueno = user.id;
+    function paso() {
+      if (!cola.length || !user || user.id !== dueno) return true;
+      var op = cola[0];
+      return conRed(function () { return enviar(op); }).then(function () { sinRed = false; }, function (e) {
+        if (reintentable(e)) throw e;
+        FOS.app.toast('Un cambio no se pudo subir; quedó guardado aparte. ' + (e.message || ''), 'err');
+        return get('rechazados:' + dueno).then(function (x) { return put('rechazados:' + dueno, (x || []).concat([op])); });
+      }).then(function () { if (cola[0] === op) cola.shift(); return saveCola(); }).then(paso);
+    }
+    subiendo = Promise.resolve().then(paso).catch(function () { sinRed = true; return false; }).then(function (r) { subiendo = null; return r; });
+    return subiendo;
+  }
+  function escribir(op) {
+    // Primero queda en el teléfono; después se intenta subir.
+    cola.push(op);
+    return saveCola().catch(function () { cola.splice(cola.indexOf(op), 1); throw { code: 'tool_error', message: 'Tu teléfono no dejó guardar. Libera espacio e intenta de nuevo.' }; })
+      .then(function () { aplicar(op); saveCopia(); return subir(); });
+  }
+  function orden(a, b) { var x = Date.parse(a.editado), y = Date.parse(b.editado); return y - x || (a.id < b.id ? -1 : 1); }
+  function pendientes(tipo) {
+    var ids = {}; cola.forEach(function (op) { if (op.op === 'ins') op.rows.forEach(function (r) { ids[r.id] = 1; }); else ids[op.id] = 1; });
+    return Object.keys(ids).map(function (i) { return copia[i]; }).filter(function (r) { return r && r.tipo === tipo; });
+  }
+  function leer(tipo, from) {
+    var size = 500;
+    return sb.from('registros').select('id,num,tipo,props,creado,editado').eq('tipo', tipo).order('editado', { ascending: false }).order('id').range(from, from + size - 1).then(check, fail).then(function (rows) {
+      sinRed = false;
+      var pend = pendientes(tipo), ids = {}; pend.forEach(function (r) { ids[r.id] = 1; });
+      var clean = rows.filter(function (r) { return !ids[r.id]; });
+      clean.forEach(function (r) { copia[r.id] = r; }); saveCopia();
+      var full = rows.length === size;
+      return { results: (from ? clean : pend.concat(clean)).map(row), has_more: full, next_cursor: full ? String(from + size) : null };
+    });
+  }
+  function leerCopia(tipo) {
+    var rows = Object.keys(copia).map(function (k) { return copia[k]; }).filter(function (r) { return r.tipo === tipo; });
+    return { results: rows.sort(orden).map(row), has_more: false, next_cursor: null };
   }
   var client = {
     callTool: function (server, tool, input) {
       if (!user) return Promise.reject({ code: 'needs_reauth', message: '' });
       if (tool === N.CFG.tools.query) {
-        var d = input.data, from = +(d.start_cursor || 0), size = 500;
-        return sb.from('registros').select('id,num,props,creado,editado').eq('tipo', d.view_url).order('editado', { ascending: false }).order('id').range(from, from + size - 1)
-          .then(function (r) { if (r.error) fail(r.error); var full = r.data.length === size; return { results: r.data.map(row), has_more: full, next_cursor: full ? String(from + size) : null }; }, fail);
+        var d = input.data;
+        return subir().then(function (ok) { if (!ok) throw { code: 'server_unavailable', message: 'Sin internet' }; return conRed(function () { return leer(d.view_url, +(d.start_cursor || 0)); }); }).catch(function (e) {
+          if (!reintentable(e) || !Object.keys(copia).length) throw e;
+          sinRed = true; return leerCopia(d.view_url);
+        });
       }
       if (tool === N.CFG.tools.create) {
-        var rows = input.pages.map(function (p) { return { tipo: input.parent.data_source_id, props: p.content ? Object.assign({ contenido: p.content }, p.properties) : p.properties }; });
-        return sb.from('registros').insert(rows).select('id').then(function (r) { if (r.error) fail(r.error); return { pages: r.data.map(function (x) { return { url: N.urlOf(hex(x.id)) }; }) }; }, fail);
+        var t = now(), rows = input.pages.map(function (p) { return { id: root.crypto.randomUUID(), tipo: input.parent.data_source_id, props: p.content ? Object.assign({ contenido: p.content }, p.properties) : p.properties, creado: t, editado: t }; });
+        return escribir({ op: 'ins', rows: rows }).then(function () { return { pages: rows.map(function (x) { return { url: N.urlOf(hex(x.id)) }; }) }; });
       }
-      if (tool === N.CFG.tools.update) {
-        return sb.rpc('actualizar_registro', { p_id: uuid(input.page_id), p_props: input.properties })
-          .then(function (r) { if (r.error) fail(r.error); if (!r.data) throw { code: 'tool_error', message: 'Ese registro ya no existe.' }; return { ok: true }; }, fail);
-      }
+      if (tool === N.CFG.tools.update) return escribir({ op: 'upd', id: uuid(input.page_id), props: input.properties, t: now() }).then(function () { return { ok: true }; });
       return Promise.reject({ code: 'tool_error', message: 'Operación desconocida' });
     }
   };
+  function porSubir() { return cola.length; }
+  function estado() {
+    var n = cola.length;
+    if (n) return { cls: 'busy', txt: (sinRed ? 'Sin internet · ' : '') + n + ' por subir, ya guardado en tu teléfono', short: n + ' por subir' };
+    return sinRed ? { cls: 'err', txt: 'Sin internet · puedes registrar normal', short: 'Sin internet' } : null;
+  }
+  function reintentar() { if (user && (cola.length || sinRed)) FOS.app.syncNow({ quiet: true }); }
+  root.addEventListener('online', reintentar);
+  root.addEventListener('offline', function () { sinRed = true; FOS.app.render(); });
+  doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible') reintentar(); });
+  setInterval(function () { if (root.navigator.onLine) reintentar(); }, 30000);
 
   // ---------- importar el respaldo JSON de la versión anterior
   function yn(b) { return b ? '__YES__' : '__NO__'; }
@@ -77,6 +176,7 @@
   function reload() { N.clearCache(); return FOS.app.syncNow({ full: true, quiet: true }); }
   function importFile(file) {
     if (!file) return;
+    if (!root.navigator.onLine) { FOS.app.toast('Para importar necesitas internet.', 'err'); return; }
     file.text().then(function (t) {
       var rows = backupRows(t), movs = rows.filter(function (r) { return r.tipo === 'mov'; }).length;
       FOS.app.toast('Importando ' + rows.length + ' registros…');
@@ -153,26 +253,40 @@
     var S = FOS.app.S, last = null; user = u;
     try { last = localStorage.getItem('fos.uid'); localStorage.setItem('fos.uid', u.id); } catch (e) { /* nada */ }
     if (last !== u.id) { N.clearCache(); FOS.app.reset(); }
-    N.setClient(client);
-    if (S.mode === 'demo') return;
-    hide(); FOS.app.render();
-    FOS.app.syncNow({ quiet: true }).then(start_, start_);
+    if (root.navigator.storage && root.navigator.storage.persist) root.navigator.storage.persist().catch(function () { /* opcional */ });
+    loadLocal(u).then(function () {
+      if (user !== u) return;
+      N.setClient(client);
+      if (S.mode === 'demo') return;
+      hide(); FOS.app.render();
+      return FOS.app.syncNow({ quiet: true }).then(start_, start_);
+    });
   }
   function leave() {
-    user = null; N.setClient(null); N.clearCache(); FOS.app.reset();
+    if (user) { clearTimeout(copiaT); put('copia:' + user.id, {}).catch(function () { /* nada */ }); }
+    user = null; copia = {}; cola = []; sinRed = false; N.setClient(null); N.clearCache(); FOS.app.reset();
     try { localStorage.removeItem('fos.uid'); } catch (e) { /* nada */ }
     view = 'login'; draw();
   }
-  function logout() { sb.auth.signOut({ scope: 'local' }).then(function () { if (user) leave(); }); }
+  function logout() {
+    subir().then(function () {
+      if (cola.length) { FOS.app.toast('Tienes ' + cola.length + ' cambio(s) por subir. Conéctate a internet antes de cerrar sesión.', 'err'); return; }
+      salir();
+    });
+  }
+  function guardada() { try { var x = JSON.parse(localStorage.getItem(SKEY)); return x && x.user ? x.user : null; } catch (e) { return null; } }
+  function salir() { sb.auth.signOut({ scope: 'local' }).then(function () { if (user) leave(); }); }
   function begin() {
     if (started) return; started = true;
     FOS.app.S.caps = { mcp: true, sample: null, downloads: { save: save } };
+    var g0 = /type=recovery/.test(root.location.hash) ? null : guardada(); if (g0) enter(g0); // abre al instante, aunque no haya red
     sb.auth.onAuthStateChange(function (ev, ses) {
       setTimeout(function () {
         if (ev === 'PASSWORD_RECOVERY') { recuperando = true; view = 'clave'; aviso = ''; draw(); return; }
         if (recuperando) return;
         if (ses && ses.user) { if (!user || user.id !== ses.user.id) enter(ses.user); }
-        else if (ev === 'SIGNED_OUT' || ev === 'INITIAL_SESSION') leave();
+        else if (ev === 'SIGNED_OUT') leave();
+        else if (ev === 'INITIAL_SESSION') { var g = guardada(); if (g) { sinRed = true; if (!user) enter(g); } else leave(); }
       }, 0);
     });
   }
@@ -183,6 +297,6 @@
     var a = doc.createElement('a'); a.href = URL.createObjectURL(file); a.download = o.filename; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     return Promise.resolve();
   }
-  FOS.cloud = { begin: begin, pick: pick, logout: logout, showLogin: function () { if (!user) { view = 'login'; draw(); } else { hide(); start_(); } }, backupRows: backupRows, email: function () { return user ? user.email : ''; } };
-  if ('serviceWorker' in root.navigator && root.location.protocol === 'https:') root.navigator.serviceWorker.register('sw.js').catch(function () { /* sin modo sin conexión */ });
+  FOS.cloud = { estado: estado, porSubir: porSubir, begin: begin, pick: pick, logout: logout, showLogin: function () { if (!user) { view = 'login'; draw(); } else { hide(); start_(); } }, backupRows: backupRows, email: function () { return user ? user.email : ''; } };
+  if ('serviceWorker' in root.navigator && root.isSecureContext) root.navigator.serviceWorker.register('sw.js').catch(function () { /* sin modo sin conexión */ });
 })(window);
