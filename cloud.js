@@ -297,7 +297,7 @@
     var a = doc.createElement('a'); a.href = URL.createObjectURL(file); a.download = o.filename; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     return Promise.resolve();
   }
-  FOS.cloud = { version: '1.2', estado: estado, porSubir: porSubir, begin: begin, pick: pick, logout: logout, showLogin: function () { if (!user) { view = 'login'; draw(); } else { hide(); start_(); } }, backupRows: backupRows, email: function () { return user ? user.email : ''; } };
+  FOS.cloud = { version: '1.3', estado: estado, porSubir: porSubir, begin: begin, pick: pick, logout: logout, showLogin: function () { if (!user) { view = 'login'; draw(); } else { hide(); start_(); } }, backupRows: backupRows, email: function () { return user ? user.email : ''; } };
   // Actualización automática: busca versión nueva al abrir o volver a la app y recarga cuando no estorba.
   if ('serviceWorker' in root.navigator && root.isSecureContext) {
     var sw = root.navigator.serviceWorker, tenia = !!sw.controller, reg = null, nueva = false;

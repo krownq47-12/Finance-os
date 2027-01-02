@@ -405,6 +405,52 @@ details.more summary::-webkit-details-marker { display: none; }
 }
 @media (min-width: 720px) { .filter-grid { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); } .filter-grid .f-q { grid-column: auto; } }
 
+.icon-btn[disabled] { opacity: .35; pointer-events: none; }
+/* cuánto se fue: semanas y año */
+.wk-top { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.wk-total { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 16px 0 14px; }
+.wk-total strong { font-family: var(--font-display); font-size: clamp(34px, 10vw, 48px); line-height: 1; letter-spacing: -0.03em; }
+.wk { padding: 4px 0 12px; border-top: 1px solid var(--border); }
+.wk.fut { opacity: .5; }
+.wk-h { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 6px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wk-h[disabled], .wk-mini[disabled] { cursor: default; }
+.wk-n { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); font-family: var(--font-display); font-weight: 700; }
+.wk.on .wk-n { background: var(--text); color: var(--surface); }
+.wk-t { min-width: 0; display: grid; gap: 1px; } .wk-t b { font-weight: 650; } .wk-t small { font-size: 12.5px; color: var(--muted); }
+.wk-v { font-weight: 700; font-size: 17px; }
+.wk-det { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--surface-2); display: grid; gap: 10px; }
+.wk-cols { display: grid; gap: 16px; } @media (min-width: 720px) { .wk-cols { grid-template-columns: 1fr 1fr; gap: 28px; } }
+.wk-sum { display: flex; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 2px solid var(--border-strong); font-weight: 700; font-size: 16px; }
+.wk-mini { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; width: 100%; min-height: 44px; padding: 6px 0; background: none; border: 0; border-top: 1px dashed var(--border); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wk-mini:first-child { border-top: 0; } .wk-mini[disabled] { opacity: .5; } .wk-mini.bars .bar { grid-column: 1 / -1; }
+.hist-an { margin: 0; padding-left: 18px; display: grid; gap: 9px; line-height: 1.45; }
+.hist-an li::marker { color: var(--muted); }
+/* calendario de gastos (formato del Journal) */
+.gc-head { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.gc-head .icon-btn { width: 44px; height: 44px; flex: none; }
+.gc-head .m { flex: 1; margin: 0; text-align: center; font-size: 19px; font-weight: 650; letter-spacing: -.015em; }
+.gc-tot { margin: 0 2px 14px; display: grid; gap: 2px; }
+.gc-tot strong { font-family: var(--font-display); font-size: 30px; line-height: 1.15; letter-spacing: -.02em; }
+.gc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.gc-wd { text-align: center; color: var(--faint); font-size: 12px; font-weight: 600; padding-bottom: 4px; }
+.gc-cell { position: relative; min-height: 58px; padding: 6px 1px 5px; border-radius: 12px; background: var(--surface-2); border: 1px solid transparent; color: var(--text); display: grid; align-content: space-between; justify-items: center; text-align: center; transition: transform .14s; }
+.gc-cell:active { transform: scale(.94); }
+.gc-cell .d { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gc-cell .p { min-height: 15px; font-size: 10.5px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.gc-cell.vacia { background: transparent; pointer-events: none; }
+.gc-cell.gasto { background: var(--danger-soft); } .gc-cell.gasto .p { color: var(--danger); }
+.gc-cell.abono { background: var(--success-soft); } .gc-cell.abono .p { color: var(--success); }
+.gc-cell.fut .d { color: var(--faint); }
+.gc-cell.hoy .d { text-decoration: underline; text-underline-offset: 3px; }
+.gc-cell[aria-pressed="true"] { border-color: var(--text); }
+@media (min-width: 720px) { .gc-cell { min-height: 84px; } .gc-cell .p { font-size: 12.5px; } }
+.gc-ley { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.gc-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.gc-ley .g { background: var(--danger); } .gc-ley .a { background: var(--success); }
+.gc-sum { margin-top: 12px; } .gc-sum .wk-sum { margin-top: 6px; }
+.gc-dia { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.gc-dia h2 { margin: 0; } .gc-dia > b { font-size: 20px; }
+
 /* calendario: navegación por mes y lista de vencimientos */
 .cal-nav { display: flex; align-items: center; gap: 6px; }
 .cal-nav .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
@@ -589,6 +635,7 @@ details.more summary::-webkit-details-marker { display: none; }
   /** Problemas de captura de un movimiento (lo que en Notion muestra la columna Revisión). */
   function reviewIssues(m) {
     var r = [];
+    if (m.clave && /^hist-/.test(m.clave)) return r;   // histórico importado de notas: sin cuenta a propósito
     if (!m.estado) r.push('Sin estado: no cuenta en saldos');   // p. ej. filas creadas a mano en Notion
     if (!(m.monto > 0) && m.tipo !== 'Ajuste') r.push('Monto inválido');
     if (!m.tipo) r.push('Falta tipo');
@@ -2206,6 +2253,7 @@ details.more summary::-webkit-details-marker { display: none; }
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
     check: '<path d="M4 12.5 9.5 18 20 6.5"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    chart: '<path d="M3 20h18"/><path d="M6 20v-6M11 20V8M16 20v-9M20 20V4"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     chevl: '<path d="m15 6-6 6 6 6"/>',
     alert: '<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.5v.01"/>',
@@ -2648,6 +2696,8 @@ details.more summary::-webkit-details-marker { display: none; }
       (prox.length ? '<div class="list">' + prox.map(reservaRow).join('') + '</div>' : U.emptyState('🗓️', 'Sin pagos pendientes', 'Todo lo programado de este ciclo está cubierto.')) +
       '<div class="stat-line" style="margin-top:6px"><span class="muted">Debes tener apartado hoy</span><b>' + money(sp.reservas) + '</b></div></section></div>');
 
+    out.push(mesesInicio());
+
     // Gráficas
     var cats = Object.keys(D.mes.porCategoria).map(function (k) { var c = catOf(k); return { label: c ? c.nombre : 'Sin categoría', icono: c ? c.icono : '', value: D.mes.porCategoria[k] }; })
       .sort(function (a, b) { return b.value - a.value; });
@@ -2659,7 +2709,7 @@ details.more summary::-webkit-details-marker { display: none; }
     var weeks = D.series.semanas.map(function (w) { return { label: E.fechaCorta(w.inicio), values: [w.ingresos, w.salidas], current: w.actual }; });
     var anyWeek = weeks.some(function (w) { return w.values[0] || w.values[1]; });
     out.push('<div class="grid g-2 section">' +
-      '<section class="card"><div class="card-head"><h2 class="h2">Gasto del mes por categoría</h2></div>' + donut + '</section>' +
+      '<section class="card"><div class="card-head"><h2 class="h2">Gasto del mes por categoría</h2><button class="link-btn" data-act="go" data-id="historial">Meses anteriores</button></div>' + donut + '</section>' +
       '<section class="card"><div class="card-head"><h2 class="h2">Ingresos vs. salidas por semana</h2><div class="legend" style="grid-auto-flow:column;gap:12px"><div class="li"><i class="sw" style="background:var(--success)"></i><span>Ingresos</span></div><div class="li"><i class="sw" style="background:var(--chart-1)"></i><span>Salidas</span></div></div></div>' +
       (anyWeek ? C.bars(weeks, [{ name: 'Ingresos', color: 'var(--success)' }, { name: 'Salidas', color: 'var(--chart-1)' }], { aria: 'Ingresos contra salidas de las últimas 8 semanas', width: chartW(true), height: 200 }) + '<p class="note">Salidas = gastos + abonos a deudas + ahorro/inversión. Las transferencias entre tus cuentas no cuentan.</p>'
         : U.emptyState('📊', 'Aún no hay semanas con datos', 'Se llenará conforme registres ingresos y gastos.')) + '</section></div>');
@@ -2700,7 +2750,7 @@ details.more summary::-webkit-details-marker { display: none; }
     var tot = { ing: 0, gas: 0, n: list.length };
     list.forEach(function (m) { if (m.estado !== 'Confirmado') return; if (m.tipo === 'Ingreso') tot.ing += +m.monto; if (m.tipo === 'Gasto') tot.gas += +m.monto; });
     var periods = [['hoy', 'Hoy'], ['semana', 'Semana'], ['mes', 'Mes'], ['90', '90 días'], ['todo', 'Todo']];
-    var out = [head('Historial completo', 'Movimientos', '<div class="btns">' + act('export-csv', icon('download') + 'CSV', 'sm') + act('open-capture', icon('plus') + 'Registrar', 'primary sm') + '</div>')];
+    var out = [head('Historial completo', 'Movimientos', '<div class="btns">' + vistaSeg('movimientos') + act('export-csv', icon('download') + 'CSV', 'sm') + act('open-capture', icon('plus') + 'Registrar', 'primary sm') + '</div>')];
     out.push('<div class="card flat" style="display:grid;gap:12px">' +
       '<div class="seg" role="group" aria-label="Periodo">' + periods.map(function (p) { return '<button data-act="filtro-periodo" data-id="' + p[0] + '" aria-pressed="' + (f.periodo === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
       '<div class="filter-grid">' +
@@ -2962,6 +3012,284 @@ details.more summary::-webkit-details-marker { display: none; }
     return out.join('');
   }
 
+  // ------------------------------------------------------------ HISTORIAL MENSUAL
+  /** Salidas = gastos + abonos a deudas + ahorro/inversión (igual que en Inicio). */
+  var SALIDA = { 'Gasto': 1, 'Abono a deuda': 1, 'Ahorro/Inversión': 1 };
+  function histMovs() { var st = S(); return st.data.movs.concat(st.local || []); }
+  function monthLabel(ms, short) {
+    var n = E.MESES[+ms.slice(5, 7) - 1];
+    return (short ? n.slice(0, 3) : n.charAt(0).toUpperCase() + n.slice(1)) + (short ? '' : ' ' + ms.slice(0, 4));
+  }
+  /**
+   * Semanas de un mes, de lunes a domingo y recortadas al mes, para que sumen exacto el total.
+   * Un pico de 1 o 2 días al inicio o al final se une a la semana de al lado (así salen 4 o 5).
+   * Los meses importados de notas usan sus propios cortes: 1, 8, 15 y 22.
+   */
+  function weeksOf(ms, hist) {
+    var me = E.monthEnd(ms), out = [], base = ms.slice(0, 8);
+    if (hist) return [[base + '01', base + '07'], [base + '08', base + '14'], [base + '15', base + '21'], [base + '22', me]].map(function (w, i) { return { n: i + 1, ini: w[0], fin: w[1] }; });
+    for (var a = ms; a <= me;) {
+      var b = E.addDays(E.weekStart(a), 6); if (b > me) b = me;
+      out.push({ ini: a, fin: b }); a = E.addDays(b, 1);
+    }
+    if (out.length > 1 && E.daysBetween(out[0].ini, out[0].fin) < 2) { out[1].ini = out[0].ini; out.shift(); }
+    var u = out[out.length - 1];
+    if (out.length > 1 && E.daysBetween(u.ini, u.fin) < 2) { out[out.length - 2].fin = u.fin; out.pop(); }
+    out.forEach(function (w, i) { w.n = i + 1; });
+    return out;
+  }
+  function weekRange(w) { return +w.ini.slice(8) + '–' + E.fechaCorta(w.fin); }
+  /** Resumen de un mes: totales, por día, por semana y por categoría. */
+  function monthStats(ms) {
+    var me = E.monthEnd(ms), movs = histMovs(), cats = S().data.cats;
+    var f = E.flows(movs, cats, [ms, me]);
+    var dias = {}, diasG = {}, lista = {}, porCat = {}, porCatG = {}, semanas = {}, hist = false, n = 0;
+    movs.forEach(function (m) {
+      var k = E.movDay(m);
+      if (!k || k < ms || k > me || m.estado !== 'Confirmado' || !SALIDA[m.tipo]) return;
+      var a = +m.monto || 0; n++;
+      dias[k] = (dias[k] || 0) + a;
+      if (m.tipo === 'Gasto') { diasG[k] = (diasG[k] || 0) + a; porCatG[m.cat || '_'] = (porCatG[m.cat || '_'] || 0) + a; }
+      (lista[k] = lista[k] || []).push(m);
+      porCat[m.cat || '_'] = (porCat[m.cat || '_'] || 0) + a;
+      if (m.clave && /^hist-/.test(m.clave)) hist = true;
+    });
+    var sem = weeksOf(ms, hist).map(function (w) {
+      var x = { n: w.n, ini: w.ini, fin: w.fin, total: 0, gastos: 0, abonos: 0, aportes: 0, porCat: {}, movs: [] };
+      Object.keys(lista).sort().forEach(function (k) {
+        if (k < w.ini || k > w.fin) return;
+        lista[k].forEach(function (m) {
+          var a = +m.monto || 0; x.total += a; x.movs.push(m);
+          if (m.tipo === 'Gasto') { x.gastos += a; x.porCat[m.cat || '_'] = (x.porCat[m.cat || '_'] || 0) + a; } else if (m.tipo === 'Abono a deuda') x.abonos += a; else x.aportes += a;
+        });
+      });
+      x.ingresos = E.flows(movs, null, [w.ini, w.fin]).ingresos;
+      if (x.total) semanas[w.ini] = x.total;
+      return x;
+    });
+    return { ms: ms, me: me, f: f, salidas: f.gastos + f.abonos + f.aportes, dias: dias, diasG: diasG, lista: lista, porCat: porCat, porCatG: porCatG, semanas: semanas, sem: sem, hist: hist, n: n };
+  }
+  /** Meses con datos, del más antiguo al actual (máx. 12). */
+  function monthsWithData() {
+    var today = S().today, cur = E.monthStart(today), first = null;
+    histMovs().forEach(function (m) { if (m.estado !== 'Confirmado') return; var k = E.movDay(m); if (k && (!first || k < first)) first = k; });
+    var start = first ? E.monthStart(first) : cur, out = [];
+    for (var k = start; k <= cur; k = E.addMonths(k, 1)) out.push(k);
+    return out.slice(-48);
+  }
+  function deltaTxt(cur, prev, invert) {
+    if (!(prev > 0)) return '';
+    var d = (cur - prev) / prev, up = d > 0.005, down = d < -0.005;
+    if (!up && !down) return '<span class="muted">igual</span>';
+    var bad = invert ? down : up;
+    return '<span class="' + (bad ? 'neg' : 'pos') + '">' + (up ? '▲ ' : '▼ ') + Math.round(Math.abs(d) * 100) + '%</span>';
+  }
+  function catLabel(id) { var c = catOf(id); return c ? (c.icono ? c.icono + ' ' : '') + c.nombre : 'Sin categoría'; }
+
+  function analisisMes(M, P, all) {
+    var today = S().today, out = [], mes = monthLabel(M.ms).split(' ')[0].toLowerCase(), prevName = monthLabel(P.ms).split(' ')[0].toLowerCase();
+    var enCurso = M.ms === E.monthStart(today);
+    if (!M.n) return ['Sin movimientos confirmados en ' + mes + '.'];
+    if (P.salidas > 0) {
+      var dif = M.salidas - P.salidas;
+      out.push((enCurso ? 'Llevas ' : 'Saliste ') + '<b>' + m0(M.salidas) + '</b>' + (enCurso ? ' en ' + mes : '') + ', ' + '<b class="' + (dif > 0 ? 'neg' : 'pos') + '">' + m0(Math.abs(dif)) + (dif > 0 ? ' más' : ' menos') + '</b> que en ' + prevName + ' (' + m0(P.salidas) + ').');
+    } else out.push('Salidas de ' + mes + ': <b>' + m0(M.salidas) + '</b>.');
+    if (enCurso) {
+      var dia = +today.slice(8, 10), tot = +M.me.slice(8, 10);
+      if (dia >= 5 && dia < tot) out.push('Mes en curso (día ' + dia + ' de ' + tot + '). A este ritmo cerrarías cerca de <b>' + m0(M.salidas / dia * tot) + '</b>. ' + tag('Estimado', 'estimate'));
+    }
+    var cats = Object.keys(M.porCat).sort(function (a, b) { return M.porCat[b] - M.porCat[a]; });
+    if (cats[0]) out.push('Lo más grande fue <b>' + esc(catLabel(cats[0])) + '</b>: ' + m0(M.porCat[cats[0]]) + ' (' + Math.round(M.porCat[cats[0]] / M.salidas * 100) + '% de tus salidas).');
+    if (M.f.abonos > 0) out.push('A deudas se fueron <b>' + m0(M.f.abonos) + '</b> (' + Math.round(M.f.abonos / M.salidas * 100) + '%). Eso no es gasto perdido: baja lo que debes.');
+    if (P.salidas > 0) {
+      var ch = Object.keys(M.porCat).concat(Object.keys(P.porCat)).filter(function (k, i, a) { return a.indexOf(k) === i; })
+        .map(function (k) { return { k: k, d: (M.porCat[k] || 0) - (P.porCat[k] || 0) }; }).sort(function (a, b) { return b.d - a.d; });
+      var sube = ch[0], baja = ch[ch.length - 1];
+      if (sube && sube.d > 50) out.push('Lo que más subió vs. ' + prevName + ': <b>' + esc(catLabel(sube.k)) + '</b> (+' + m0(sube.d) + ').');
+      if (baja && baja.d < -50) out.push('Lo que más bajó: <b>' + esc(catLabel(baja.k)) + '</b> (−' + m0(-baja.d) + ').');
+    }
+    var trading = S().data.cats.find(function (c) { return c.nombre === 'Trading'; });
+    if (trading && M.porCat[trading.id]) out.push('Trading te costó <b>' + m0(M.porCat[trading.id]) + '</b> este mes' + (P.porCat[trading.id] ? ' (' + m0(P.porCat[trading.id]) + ' el anterior)' : '') + '. Compáralo con tus payouts para saber si va pagando.');
+    if (M.f.gastos > 0) out.push('Gastos esenciales <b>' + m0(M.f.esencial) + '</b> · no esenciales <b>' + m0(M.f.noEsencial) + '</b> (' + Math.round(M.f.noEsencial / M.f.gastos * 100) + '% de tus gastos).');
+    var wk = Object.keys(M.semanas).sort(function (a, b) { return M.semanas[b] - M.semanas[a]; })[0];
+    if (wk && Object.keys(M.semanas).length > 1) out.push('La semana más cara empezó el ' + esc(E.fechaCorta(wk < M.ms ? M.ms : wk)) + ': <b>' + m0(M.semanas[wk]) + '</b>.');
+    var cerr = all.filter(function (x) { return x.salidas > 0 && x.ms !== E.monthStart(today); });
+    if (cerr.length >= 2 && !enCurso) {
+      var avg = E.sum(cerr, function (x) { return x.salidas; }) / cerr.length;
+      out.push('Tu promedio mensual (' + cerr.length + ' meses cerrados) es ' + m0(avg) + '; ' + mes + ' quedó ' + (M.salidas >= avg ? '<b class="neg">' + Math.round((M.salidas / avg - 1) * 100) + '% arriba</b>' : '<b class="pos">' + Math.round((1 - M.salidas / avg) * 100) + '% abajo</b>') + '.');
+    }
+    if (M.f.ingresos > 0) out.push('Ingresos registrados: <b class="pos">' + m0(M.f.ingresos) + '</b> · flujo neto ' + '<b class="' + (M.f.flujoNeto < 0 ? 'neg' : 'pos') + '">' + m0(M.f.flujoNeto) + '</b>.');
+    else out.push('<span class="muted">No hay ingresos registrados en ' + mes + ', así que no puedo calcular cuánto te sobró.</span>');
+    return out;
+  }
+
+  function vistaSeg(on) {
+    return '<div class="seg" role="group" aria-label="Vista">' + [['movimientos', 'Lista', 'list'], ['historial', 'Calendario', 'calendar'], ['semanas', 'Semanas y año', 'chart']].map(function (p) {
+      return '<button data-act="go" data-id="' + p[0] + '" aria-pressed="' + (p[0] === on) + '">' + icon(p[2]) + p[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function tipoSeg(st) {
+    return '<div class="seg" role="group" aria-label="Qué contar">' + [['todo', 'Todo lo que salió'], ['gastos', 'Solo gastos']].map(function (p) { return '<button data-act="gasto-tipo" data-id="' + p[0] + '" aria-pressed="' + (st.gastoTipo === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>';
+  }
+  /** Calendario de gastos: mismo formato que el del Journal, con el total de cada mes. */
+  function historial() {
+    var st = S(), today = st.today, cur = E.monthStart(today), solo = st.gastoTipo === 'gastos';
+    var months = monthsWithData(), ms = st.histMonth && months.indexOf(st.histMonth) >= 0 ? st.histMonth : cur;
+    var all = months.map(monthStats), M = all.find(function (x) { return x.ms === ms; }), P = monthStats(E.addMonths(ms, -1));
+    var idx = months.indexOf(ms), nom = monthLabel(ms).split(' ')[0].toLowerCase(), pn = monthLabel(P.ms).split(' ')[0].toLowerCase();
+    var v = valOf(M, solo), pv = valOf(P, solo), dias = solo ? M.diasG : M.dias, nd = Object.keys(dias).length;
+    var out = [head('Cuánto gastaste cada día y cada mes', 'Calendario de gastos', vistaSeg('historial')), tipoSeg(st)];
+
+    var cells = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (d) { return '<div class="gc-wd" aria-hidden="true">' + d + '</div>'; });
+    for (var e = E.weekStart(ms); e < ms; e = E.addDays(e, 1)) cells.push('<div class="gc-cell vacia"></div>');
+    for (var k = ms; k <= M.me; k = E.addDays(k, 1)) {
+      var x = dias[k] || 0, g = M.diasG[k] || 0;
+      cells.push('<button type="button" class="gc-cell' + (x ? (g ? ' gasto' : ' abono') : '') + (k === today ? ' hoy' : '') + (k > today ? ' fut' : '') + '" data-act="hist-dia" data-id="' + k + '" aria-pressed="' + (k === st.histDay) + '" aria-label="' + esc(E.fechaLarga(k) + (x ? ': ' + m0(x) : ': sin salidas')) + '">' +
+        '<span class="d">' + (+k.slice(8)) + '</span><span class="p">' + (x ? '$' + (x < 9999.5 ? Math.round(x).toLocaleString('es-MX') : C.short(x)) : '') + '</span></button>');
+    }
+    var hayAbono = !solo && Object.keys(M.dias).some(function (d) { return !M.diasG[d]; });
+    out.push('<section class="card section"><div class="gc-head">' +
+      '<button class="icon-btn" data-act="hist-mes" data-id="-1" aria-label="Mes anterior"' + (idx > 0 ? '' : ' disabled') + '>' + icon('chevl') + '</button><h2 class="m">' + esc(monthLabel(ms)) + '</h2>' +
+      '<button class="icon-btn" data-act="hist-mes" data-id="1" aria-label="Mes siguiente"' + (idx < months.length - 1 ? '' : ' disabled') + '>' + icon('chev') + '</button></div>' +
+      '<div class="gc-tot"><div class="muted">' + (solo ? (ms === cur ? 'Llevas gastado en ' : 'Gastaste en ') : (ms === cur ? 'Llevas de salidas en ' : 'Salió en total en ')) + esc(nom) + '</div><strong class="num">' + m0(v) + '</strong><div class="note">' + nd + (nd === 1 ? ' día' : ' días') + ' con salidas' + (pv > 0 ? ' · ' + (ms === cur ? esc(pn) + ' cerró en ' + m0(pv) : deltaTxt(v, pv) + ' vs. ' + esc(pn)) : '') + '</div></div>' +
+      '<div class="gc-grid" aria-label="Calendario de ' + esc(monthLabel(ms)) + '">' + cells.join('') + '</div>' +
+      (hayAbono ? '<div class="gc-ley note"><span><i class="g"></i>Hubo gasto</span><span><i class="a"></i>Solo deuda o ahorro</span></div>' : '') +
+      '<div class="gc-sum"><div class="stat-line"><span>Gastos</span><b>' + m0(M.f.gastos) + '</b></div>' +
+      (solo ? '' : '<div class="stat-line"><span>Abonos a deudas</span><b>' + m0(M.f.abonos) + '</b></div><div class="stat-line"><span>Ahorro e inversión</span><b>' + m0(M.f.aportes) + '</b></div>') +
+      '<div class="wk-sum"><span>Total de ' + esc(nom) + '</span><b class="num">' + m0(v) + '</b></div></div></section>');
+
+    var dia = st.histDay && st.histDay >= ms && st.histDay <= M.me ? st.histDay : null;
+    var dl = dia ? (M.lista[dia] || []).filter(function (m) { return !solo || m.tipo === 'Gasto'; }) : [];
+    out.push('<section class="card section" id="hist-dia">' + (dia ? '<div class="gc-dia"><div><h2 class="h2">' + esc(E.fechaLarga(dia).replace(/^./, function (c) { return c.toUpperCase(); })) + '</h2><span class="note">' + (dl.length ? dl.length + ' movimiento' + (dl.length === 1 ? '' : 's') : dia > today ? 'Este día aún no llega' : 'No gastaste este día') + '</span></div>' + (dl.length ? '<b class="num">' + m0(dias[dia]) + '</b>' : '') + '</div>' + (dl.length ? '<div class="list">' + dl.map(movRow).join('') + '</div>' : '')
+      : '<p class="note" style="margin:0">Toca un día del calendario para ver en qué se fue.</p>') + '</section>');
+    if (M.hist) out.push('<div class="callout warn section">Este mes viene de tus notas y se capturó <b>por semana</b>: cada semana aparece en un solo día (1, 8, 15 y 22). Los totales del mes y por categoría sí son exactos.</div>');
+
+    // Todos los meses con su total
+    out.push('<section class="card section"><div class="card-head"><h2 class="h2">Cuánto gasté cada mes</h2><span class="note">Toca un mes para abrirlo</span></div>' +
+      (all.length > 1 ? C.bars(all.slice(-12).map(function (x) { return { label: monthLabel(x.ms, true), values: [valOf(x, solo)], current: x.ms === ms }; }), [{ name: solo ? 'Gastos' : 'Salidas', color: 'var(--chart-5)' }], { aria: 'Total por mes', width: chartW(false), height: 180 }) : '') +
+      '<div class="list" style="margin-top:6px">' + all.slice().reverse().map(function (x, i, arr) {
+        var pr = arr[i + 1], now = x.ms === cur;
+        return '<button class="row" style="grid-template-columns:1fr auto" data-act="hist-abrir" data-id="' + x.ms + '"><span class="t"' + (x.ms === ms ? ' style="font-weight:700"' : '') + '>' + esc(monthLabel(x.ms)) + (now ? ' ' + tag('En curso', 'info') : '') + '</span>' +
+          '<span class="r"><b class="num">' + m0(valOf(x, solo)) + '</b>' + (pr && !now && valOf(pr, solo) > 0 ? ' <small>' + deltaTxt(valOf(x, solo), valOf(pr, solo)) + '</small>' : '') + '</span></button>';
+      }).join('') + '</div></section>');
+
+    // En qué se fue
+    var mc = solo ? M.porCatG : M.porCat, pc = solo ? P.porCatG : P.porCat;
+    var cats = Object.keys(mc).sort(function (a, b) { return mc[b] - mc[a]; }), top = cats[0] ? mc[cats[0]] : 1;
+    var segs = cats.slice(0, 6).map(function (c) { return { label: catLabel(c), value: mc[c] }; });
+    if (cats.length > 6) segs.push({ label: 'Otras', value: E.sum(cats.slice(6), function (c) { return mc[c]; }) });
+    var vs = pv > 0 && ms !== cur;
+    out.push('<section class="card section"><div class="card-head"><h2 class="h2">¿En qué se fue?</h2>' + (vs ? '<span class="note">vs. ' + esc(pn) + '</span>' : '') + '</div>' +
+      (cats.length ? '<div class="donut-wrap">' + C.donut(segs, { center: { value: m0(v), label: nom }, aria: 'Salidas del mes por categoría' }) +
+        '<div style="display:grid;gap:10px;min-width:0;width:100%">' + cats.map(function (c) {
+          return '<div><div class="stat-line" style="border:0;padding:0 0 5px"><span>' + esc(catLabel(c)) + '</span><b class="num">' + m0(mc[c]) + (vs ? ' <small style="font-weight:500">' + (pc[c] ? deltaTxt(mc[c], pc[c], catOf(c) && catOf(c).tipo !== 'Gasto') : '<span class="muted">nuevo</span>') + '</small>' : '') + '</b></div>' + bar(mc[c] / top, { thin: true }) + '</div>';
+        }).join('') + '</div></div>' : U.emptyState('🧾', 'Sin salidas este mes', '')) + '</section>');
+    if (M.n) out.push('<section class="card section"><div class="card-head"><h2 class="h2">Resumen del mes</h2></div><ul class="hist-an">' + analisisMes(M, P, all).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+      '<div class="btns" style="margin-top:12px">' + act('gasto-mes', icon('chart') + 'Ver por semanas', '', ms) + '</div></section>');
+    out.push('<p class="note section">' + (solo ? 'Solo gastos: no incluye abonos a deudas ni ahorro o inversión.' : 'Todo lo que salió = gastos + abonos a deudas + ahorro e inversión.') + ' Las transferencias entre tus cuentas no cuentan.</p>');
+    return out.join('');
+  }
+
+  // ------------------------------------------------------------ CUÁNTO SE FUE (semanas y año)
+  function valOf(x, solo) { return solo ? (x.f ? x.f.gastos : x.gastos) : (x.f ? x.salidas : x.total); }
+  function dataYears() {
+    var cur = +S().today.slice(0, 4), o = {}; o[cur] = 1; o[cur - 1] = 1;
+    histMovs().forEach(function (m) { if (m.estado !== 'Confirmado' || !SALIDA[m.tipo]) return; var k = E.movDay(m); if (k && +k.slice(0, 4) <= cur) o[k.slice(0, 4)] = 1; });
+    return Object.keys(o).sort();
+  }
+  function weekDetail(w, prevSame, prevName, solo, tot) {
+    var cats = Object.keys(w.porCat).sort(function (a, b) { return w.porCat[b] - w.porCat[a]; });
+    var movs = w.movs.filter(function (m) { return !solo || m.tipo === 'Gasto'; });
+    var h = '<div class="wk-det">';
+    if (!movs.length) return h + '<p class="note" style="margin:0">Sin salidas en esta semana.</p></div>';
+    h += '<div class="wk-cols"><div><div class="group-label">En qué se fue</div>' +
+      cats.map(function (c) { return '<div class="stat-line"><span>' + esc(catLabel(c)) + '</span><b>' + m0(w.porCat[c]) + '</b></div>'; }).join('') +
+      (!solo && w.abonos ? '<div class="stat-line"><span>💳 Abonos a deudas</span><b>' + m0(w.abonos) + '</b></div>' : '') +
+      (!solo && w.aportes ? '<div class="stat-line"><span>💰 Ahorro e inversión</span><b>' + m0(w.aportes) + '</b></div>' : '') + '</div>' +
+      '<div><div class="group-label">Comparación</div>' +
+      '<div class="stat-line"><span>Parte del mes</span><b>' + (tot > 0 ? Math.round(valOf(w, solo) / tot * 100) + '%' : '—') + '</b></div>' +
+      '<div class="stat-line"><span>Semana ' + w.n + ' de ' + esc(prevName) + '</span><b>' + (prevSame ? m0(valOf(prevSame, solo)) + ' <small>' + deltaTxt(valOf(w, solo), valOf(prevSame, solo)) + '</small>' : '—') + '</b></div>' +
+      (w.ingresos > 0 ? '<div class="stat-line"><span>Ingresos de la semana</span><b class="pos">' + m0(w.ingresos) + '</b></div>' : '') + '</div></div>' +
+      '<details class="more"><summary>Ver los ' + movs.length + ' movimiento' + (movs.length === 1 ? '' : 's') + ' ›</summary><div class="list">' + movs.slice().sort(function (a, b) { return E.movMs(b) - E.movMs(a); }).map(movRow).join('') + '</div></details>';
+    return h + '</div>';
+  }
+  /** Lista de semanas de un mes con su total. abre = data-act que despliega cada semana. */
+  function weekRows(M, P, solo, openN) {
+    var today = S().today, max = Math.max.apply(null, M.sem.map(function (w) { return valOf(w, solo); }).concat([1])), pn = monthLabel(P.ms).split(' ')[0].toLowerCase();
+    return M.sem.map(function (w, i) {
+      var v = valOf(w, solo), fut = w.ini > today, now = today >= w.ini && today <= w.fin, prev = i ? valOf(M.sem[i - 1], solo) : 0, on = openN === w.n;
+      return '<div class="wk' + (on ? ' on' : '') + (fut ? ' fut' : '') + '"><button class="wk-h" data-act="gasto-sem" data-id="' + w.n + '" aria-expanded="' + on + '"' + (fut ? ' disabled' : '') + '>' +
+        '<span class="wk-n">' + w.n + '</span><span class="wk-t"><b>Semana ' + w.n + (now ? ' ' + tag('En curso', 'info') : '') + '</b><small>' + esc(weekRange(w)) + (!fut && !now && prev > 0 && v > 0 ? ' · ' + deltaTxt(v, prev) + ' vs. semana ' + (w.n - 1) : '') + '</small></span>' +
+        '<span class="wk-v num">' + (fut ? '—' : m0(v)) + '</span></button>' + (fut ? '' : bar(v / max, { thin: true })) +
+        (on ? weekDetail(w, P.n && P.sem[i], pn, solo, valOf(M, solo)) : '') + '</div>';
+    }).join('');
+  }
+  function gastoTabs(st) {
+    return '<div class="wk-top"><div class="seg" role="group" aria-label="Vista">' + [['semanas', 'Por semana'], ['anio', 'Por año']].map(function (p) { return '<button data-act="gasto-vista" data-id="' + p[0] + '" aria-pressed="' + (st.gastoVista === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      tipoSeg(st) + '</div>';
+  }
+  function semanas() {
+    var st = S();
+    return head('Semana, mes y año', '¿Cuánto se fue?', vistaSeg('semanas')) + gastoTabs(st) + (st.gastoVista === 'anio' ? vistaAnio(st) : vistaSemanas(st)) +
+      '<p class="note section">' + (st.gastoTipo === 'gastos' ? 'Solo gastos: no incluye abonos a deudas ni ahorro o inversión.' : 'Todo lo que salió = gastos + abonos a deudas + ahorro e inversión.') + ' Las transferencias entre tus cuentas no cuentan. Las semanas van de lunes a domingo y no se salen del mes.</p>';
+  }
+  function vistaSemanas(st) {
+    var today = st.today, cur = E.monthStart(today), ms = st.histMonth || cur, solo = st.gastoTipo === 'gastos';
+    var M = monthStats(ms), P = monthStats(E.addMonths(ms, -1)), v = valOf(M, solo), pv = valOf(P, solo), nom = monthLabel(ms).split(' ')[0].toLowerCase();
+    var minY = dataYears()[0] + '-01-01', done = M.sem.filter(function (w) { return w.ini <= today; });
+    var cara = done.slice().sort(function (a, b) { return valOf(b, solo) - valOf(a, solo); })[0];
+    var out = ['<section class="card section"><div class="cal-nav" style="justify-content:space-between">' +
+      '<button class="icon-btn" data-act="hist-mes" data-id="-1" aria-label="Mes anterior"' + (ms > minY ? '' : ' disabled') + '>' + icon('chevl') + '</button><h2 class="h2" style="margin:0">' + esc(monthLabel(ms)) + '</h2>' +
+      '<button class="icon-btn" data-act="hist-mes" data-id="1" aria-label="Mes siguiente"' + (ms < cur ? '' : ' disabled') + '>' + icon('chev') + '</button></div>' +
+      '<div class="wk-total"><span class="muted">' + (ms === cur ? 'Llevas en ' : 'Se fueron en ') + esc(nom) + '</span><strong class="num">' + m0(v) + '</strong><span class="note">' + (pv > 0 ? deltaTxt(v, pv) + ' vs. ' + esc(monthLabel(P.ms).split(' ')[0].toLowerCase()) + ' (' + m0(pv) + ')' : 'Sin mes anterior para comparar') + '</span></div>' +
+      (M.n ? '<div class="wk-list">' + weekRows(M, P, solo, st.gastoSem) + '</div><div class="wk-sum"><span>Total de ' + esc(nom) + '</span><b class="num">' + m0(v) + '</b></div>'
+        : U.emptyState('🗓️', 'Sin movimientos en ' + nom + ' de ' + ms.slice(0, 4), 'No hay salidas confirmadas de este mes.')) + '</section>'];
+    if (M.n) {
+      out.push('<div class="kpis section">' + kpi('Promedio por semana', m0(v / Math.max(1, done.length)), done.length + ' semana' + (done.length === 1 ? '' : 's') + (ms === cur ? ' hasta hoy' : '')) +
+        kpi('Semana más cara', cara && valOf(cara, solo) ? m0(valOf(cara, solo)) : '—', cara && valOf(cara, solo) ? 'Semana ' + cara.n + ' · ' + esc(weekRange(cara)) : '') +
+        kpi('Gastos', m0(M.f.gastos), 'del mes') + kpi('Deudas y ahorro', m0(M.f.abonos + M.f.aportes), 'abonos ' + m0(M.f.abonos)) + '</div>');
+      var ser = [{ name: monthLabel(ms, true), color: 'var(--chart-5)' }, { name: monthLabel(P.ms, true), color: 'var(--border-strong)' }], nW = Math.max(M.sem.length, P.n ? P.sem.length : 0), data = [];
+      for (var i = 0; i < nW; i++) data.push({ label: 'Sem ' + (i + 1), values: [M.sem[i] ? valOf(M.sem[i], solo) : 0].concat(P.n ? [P.sem[i] ? valOf(P.sem[i], solo) : 0] : []), current: M.sem[i] && today >= M.sem[i].ini && today <= M.sem[i].fin });
+      out.push('<section class="card section"><div class="card-head"><h2 class="h2">Semana contra semana</h2><div class="legend" style="grid-auto-flow:column;gap:12px">' + ser.slice(0, P.n ? 2 : 1).map(function (x) { return '<div class="li"><i class="sw" style="background:' + x.color + '"></i><span>' + esc(x.name) + '</span></div>'; }).join('') + '</div></div>' +
+        C.bars(data, ser, { aria: 'Salidas por semana de ' + nom, width: chartW(false), height: 200 }) + '</section>');
+      if (M.hist) out.push('<div class="callout warn section">Este mes viene de tus notas, que ya estaban por semana: del 1 al 7, 8 al 14, 15 al 21 y del 22 al cierre.</div>');
+      out.push('<div class="btns section">' + act('hist-ver', icon('calendar') + 'Ver en el calendario', '', ms) + '</div>');
+    }
+    return out.join('');
+  }
+  function vistaAnio(st) {
+    var today = st.today, solo = st.gastoTipo === 'gastos', years = dataYears(), y = st.gastoAnio && years.indexOf(st.gastoAnio) >= 0 ? st.gastoAnio : today.slice(0, 4), cur = E.monthStart(today), L = [];
+    for (var i = 0; i < 12; i++) L.push(monthStats(y + '-' + (i < 9 ? '0' : '') + (i + 1) + '-01'));
+    var con = L.filter(function (M) { return M.n; }), tot = E.sum(con, function (M) { return valOf(M, solo); }), max = Math.max.apply(null, L.map(function (M) { return valOf(M, solo); }).concat([1]));
+    var cara = con.slice().sort(function (a, b) { return valOf(b, solo) - valOf(a, solo); })[0], cerr = con.filter(function (M) { return M.ms !== cur; });
+    var ing = E.sum(con, function (M) { return M.f.ingresos; });
+    var out = ['<section class="card section"><div class="chips scroll" role="list">' + years.slice().reverse().map(function (k) { return '<button class="chip" data-act="gasto-anio" data-id="' + k + '"' + (k === y ? ' aria-pressed="true" style="background:var(--text);color:var(--surface);border-color:var(--text)"' : '') + '>' + k + '</button>'; }).join('') + '</div>' +
+      '<div class="wk-total"><span class="muted">' + (y === today.slice(0, 4) ? 'Llevas en ' : 'Se fueron en ') + y + '</span><strong class="num">' + m0(tot) + '</strong><span class="note">' + (con.length ? con.length + ' mes' + (con.length === 1 ? '' : 'es') + ' con movimientos' : 'Sin movimientos registrados') + '</span></div>' +
+      (con.length ? '' : '<div class="callout" style="margin-top:4px">No hay salidas confirmadas de ' + y + '. Si registras movimientos con fecha de ese año, aparecen aquí solos.</div>') + '</section>'];
+    if (!con.length) return out[0];
+    out.push('<div class="kpis section">' + kpi('Promedio por mes', cerr.length ? m0(E.sum(cerr, function (M) { return valOf(M, solo); }) / cerr.length) : m0(tot), cerr.length ? cerr.length + ' mes' + (cerr.length === 1 ? '' : 'es') + ' cerrado' + (cerr.length === 1 ? '' : 's') : 'mes en curso') +
+      kpi('Mes más caro', m0(valOf(cara, solo)), esc(monthLabel(cara.ms))) + kpi('Ingresos del año', ing > 0 ? m0(ing) : '—', ing > 0 ? 'registrados' : 'Sin ingresos registrados') +
+      kpi('Abonos a deudas', m0(E.sum(con, function (M) { return M.f.abonos; })), 'lo que bajaste en ' + y) + '</div>');
+    out.push('<section class="card section"><div class="card-head"><h2 class="h2">Mes por mes</h2><span class="note">Toca un mes para ver sus semanas</span></div>' +
+      C.bars(L.map(function (M) { return { label: monthLabel(M.ms, true).charAt(0).toUpperCase(), values: [valOf(M, solo)], current: M.ms === cur }; }), [{ name: solo ? 'Gastos' : 'Salidas', color: 'var(--chart-5)' }], { aria: 'Salidas por mes de ' + y, width: chartW(false), height: 180 }) +
+      '<div class="wk-list" style="margin-top:8px">' + L.map(function (M, i) {
+        var v = valOf(M, solo), fut = M.ms > cur, on = st.gastoMesAbierto === M.ms && M.n, prev = i ? valOf(L[i - 1], solo) : 0;
+        return '<div class="wk' + (on ? ' on' : '') + (fut || !M.n ? ' fut' : '') + '"><button class="wk-h" data-act="gasto-mes-abre" data-id="' + M.ms + '" aria-expanded="' + !!on + '"' + (M.n ? '' : ' disabled') + '><span class="wk-n">' + (i + 1) + '</span><span class="wk-t"><b>' + esc(monthLabel(M.ms).split(' ')[0]) + (M.ms === cur ? ' ' + tag('En curso', 'info') : '') + '</b><small>' +
+          (M.n ? (prev > 0 && M.ms !== cur ? deltaTxt(v, prev) + ' vs. ' + monthLabel(L[i - 1].ms, true) : M.sem.length + ' semanas') : fut ? 'Aún no llega' : 'Sin movimientos') + '</small></span><span class="wk-v num">' + (M.n ? m0(v) : '—') + '</span></button>' + (M.n ? bar(v / max, { thin: true }) : '') +
+          (on ? '<div class="wk-det">' + M.sem.map(function (w) { return '<button class="wk-mini" data-act="gasto-ir-sem" data-id="' + M.ms + '|' + w.n + '"' + (w.ini > today ? ' disabled' : '') + '><span><b>Semana ' + w.n + '</b> <span class="muted">· ' + esc(weekRange(w)) + '</span></span><b class="num">' + (w.ini > today ? '—' : m0(valOf(w, solo))) + '</b></button>'; }).join('') +
+            '<div class="wk-sum"><span>Total del mes</span><b class="num">' + m0(v) + '</b></div></div>' : '') + '</div>';
+      }).join('') + '</div><div class="wk-sum"><span>Total de ' + y + '</span><b class="num">' + m0(tot) + '</b></div></section>');
+    return out.join('');
+  }
+  /** Tarjeta para Inicio: semanas del mes en curso. */
+  /** Inicio: los últimos meses con su total, directo al calendario. */
+  function mesesInicio() {
+    var cur = E.monthStart(S().today), ult = monthsWithData().slice(-4).reverse().map(monthStats);
+    return '<section class="card section"><div class="card-head"><h2 class="h2">Cuánto gasté cada mes</h2><button class="link-btn" data-act="go" data-id="historial">Ver calendario</button></div><div class="wk-mini-list">' +
+      ult.map(function (M) { return '<button class="wk-mini" data-act="hist-ver" data-id="' + M.ms + '"><span><b>' + esc(monthLabel(M.ms)) + '</b>' + (M.ms === cur ? ' ' + tag('En curso', 'info') : '') + '</span><b class="num">' + m0(M.salidas) + '</b></button>'; }).join('') +
+      '</div><p class="note" style="margin:8px 0 0">Gastos + abonos a deudas + ahorro e inversión.</p></section>';
+  }
+
   // ------------------------------------------------------------ AJUSTES
   function themeCard(preset, settings, systemDark, isCustom) {
     var s = { tema: preset.id, modo: settings.modo, custom: settings.custom };
@@ -3040,7 +3368,7 @@ details.more summary::-webkit-details-marker { display: none; }
   }
 
   FOS.views = { inicio: inicio, movimientos: movimientos, presupuestos: presupuestos, pagos: pagos, deudas: deudas, inversiones: inversiones,
-    analista: analista, ajustes: ajustes, movRow: movRow, reservaRow: reservaRow, alertList: alertList, PREGUNTAS: PREGUNTAS, catOf: catOf, accOf: accOf, debtOf: debtOf, assetOf: assetOf };
+    analista: analista, ajustes: ajustes, historial: historial, semanas: semanas, movRow: movRow, reservaRow: reservaRow, alertList: alertList, PREGUNTAS: PREGUNTAS, catOf: catOf, accOf: accOf, debtOf: debtOf, assetOf: assetOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -3403,7 +3731,7 @@ details.more summary::-webkit-details-marker { display: none; }
     sync: { estado: 'idle', at: null, error: null, n: 0 },
     route: 'inicio', planTab: 'presupuestos',
     filtros: { periodo: 'mes', tipo: '', cat: '', cuenta: '', estado: 'activos', q: '' },
-    presPeriodo: 'semana', movLimit: 120, calOffset: 0,
+    presPeriodo: 'semana', movLimit: 120, calOffset: 0, histMonth: null, histDay: null, gastoVista: 'semanas', gastoTipo: 'todo', gastoSem: null, gastoAnio: null, gastoMesAbierto: null,
     theme: savedTheme, preview: null, themeEdit: null,
     sheet: null, sheetArg: null, cap: null,
     showTests: !!U.store('fos.showTests'),
@@ -3423,7 +3751,7 @@ details.more summary::-webkit-details-marker { display: none; }
   function invalidate() { cacheD = null; }
 
   // ------------------------------------------------------------ navegación
-  var NAV = [['inicio', 'Inicio', 'home'], ['movimientos', 'Movimientos', 'list'], ['presupuestos', 'Presupuestos', 'target'], ['pagos', 'Pagos', 'calendar'],
+  var NAV = [['inicio', 'Inicio', 'home'], ['movimientos', 'Movimientos', 'list'], ['historial', 'Calendario de gastos', 'calendar'], ['semanas', '¿Cuánto se fue?', 'chart'], ['presupuestos', 'Presupuestos', 'target'], ['pagos', 'Pagos', 'calendar'],
     ['deudas', 'Deudas', 'card'], ['inversiones', 'Ahorro e inversión', 'coins'], ['analista', 'Analista CFO', 'spark'], ['ajustes', 'Ajustes', 'settings']];
   var PLAN = ['presupuestos', 'pagos', 'deudas', 'inversiones'];
   function routeFromHash() {
@@ -3484,7 +3812,7 @@ details.more summary::-webkit-details-marker { display: none; }
   function renderNav() {
     doc.querySelectorAll('[data-nav]').forEach(function (el) {
       var n = el.getAttribute('data-nav');
-      var on = n === S.route || (n === 'plan' && PLAN.indexOf(S.route) >= 0);
+      var on = n === S.route || (n === 'plan' && PLAN.indexOf(S.route) >= 0) || (n === 'movimientos' && (S.route === 'historial' || S.route === 'semanas') && !el.closest('.side'));
       if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
     var pill = syncPill();
@@ -3986,6 +4314,20 @@ details.more summary::-webkit-details-marker { display: none; }
     'filtro-periodo': function (id) { S.filtros.periodo = id; S.movLimit = 120; renderView(); },
     'filtro-limpiar': function () { S.filtros = { periodo: S.filtros.periodo, tipo: '', cat: '', cuenta: '', estado: 'activos', q: '' }; renderView(); },
     'pres-periodo': function (id) { S.presPeriodo = id; renderView(); },
+    'hist-mes': function (id) {
+      var ms = V.historial && S.histMonth ? S.histMonth : E.monthStart(S.today);
+      S.histMonth = E.addMonths(ms, +id || 0); S.histDay = null; S.gastoSem = null; renderView();
+    },
+    'hist-abrir': function (id) { S.histMonth = id; S.histDay = null; renderView(); root.scrollTo(0, 0); },
+    'hist-ver': function (id) { S.histMonth = id; S.histDay = null; go('historial'); },
+    'gasto-vista': function (id) { S.gastoVista = id; renderView(); },
+    'gasto-tipo': function (id) { S.gastoTipo = id; renderView(); },
+    'gasto-sem': function (id) { S.gastoSem = S.gastoSem === +id ? null : +id; renderView(); },
+    'gasto-anio': function (id) { S.gastoAnio = id; S.gastoMesAbierto = null; renderView(); },
+    'gasto-mes-abre': function (id) { S.gastoMesAbierto = S.gastoMesAbierto === id ? null : id; renderView(); },
+    'gasto-mes': function (id) { S.histMonth = id; S.gastoSem = null; S.gastoVista = 'semanas'; go('semanas'); },
+    'gasto-ir-sem': function (id) { var p = String(id).split('|'); S.histMonth = p[0]; S.gastoSem = +p[1]; S.gastoVista = 'semanas'; go('semanas'); },
+    'hist-dia': function (id) { S.histDay = S.histDay === id ? null : id; renderView(); },
     'cal-mes': function (id) { var n = +id || 0; S.calOffset = n === 0 ? 0 : Math.max(-24, Math.min(24, (S.calOffset || 0) + n)); renderView(); },
     'pago-open': function (id) { openSheet('pago', id); },
     'pago-new': function () { openSheet('pago', null); },
